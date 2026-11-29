@@ -1,7 +1,9 @@
 [
   "adk.dev/skills",
   "antigravity.google/docs/cli/prompting",
+  "antigravity.google/docs/migration/workflows-to-skills",
   "antigravity.google/docs/sdk/tools",
+  "code.claude.com/docs/en/approvals-github-rules",
   "developers.openai.com/api/docs/guides/evaluation-best-practices",
   "developers.openai.com/api/docs/guides/fine-tuning-best-practices",
   "developers.openai.com/api/docs/guides/frontend-prompt",

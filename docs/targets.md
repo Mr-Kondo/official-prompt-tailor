@@ -40,7 +40,7 @@
 |---|---|---|---|
 | ChatGPT Chat | `chatgpt` | なし | `one-shot`: `openai-tasks-memory`、`openai-prompting`<br>`persistent-instructions`: `openai-personalize`<br>`skill-instructions`: `openai-skills-plugins`<br>`api`(`one-shot`・`agent-instruction`): `openai-api-prompting` |
 | ChatGPT Work | `chatgpt-work` | なし | `one-shot`: `openai-tasks-memory`、`openai-prompting`、`openai-work`<br>`persistent-instructions`: `openai-personalize`<br>`skill-instructions`: `openai-skills-plugins`<br>`api`(`one-shot`・`agent-instruction`): `openai-api-prompting` |
-| Codex | `codex` | なし | `one-shot`: `openai-best-practices`、`openai-prompting`、`openai-gpt-6-prompting`<br>`persistent-instructions`: `openai-agents-md`、`openai-personalize`、`openai-best-practices`、`openai-gpt-6-prompting`<br>`skill-instructions`: `openai-skills`、`openai-skills-plugins`、`openai-best-practices`、`openai-gpt-6-prompting`<br>`agent-instruction`: `openai-gpt-6-prompting`<br>`api`(`one-shot`・`agent-instruction`): `openai-api-prompting` |
+| Codex | `codex` | なし | `one-shot`: `openai-best-practices`、`openai-prompting`、`openai-gpt-6-prompting`、`openai-codex-prompting-gpt-6-2`<br>`persistent-instructions`: `openai-agents-md`、`openai-personalize`、`openai-best-practices`、`openai-gpt-6-prompting`、`openai-codex-prompting-gpt-6-2`<br>`skill-instructions`: `openai-skills`、`openai-skills-plugins`、`openai-best-practices`、`openai-gpt-6-prompting`<br>`agent-instruction`: `openai-gpt-6-prompting`、`openai-codex-prompting-gpt-6-2`<br>`api`(`one-shot`・`agent-instruction`): `openai-api-prompting` |
 <!-- generated:routing-openai end -->
 
 ### Anthropic
@@ -59,7 +59,7 @@
 | 利用先 | `target_id` | 常に取得 | 条件付き |
 |---|---|---|---|
 | Gemini Apps(通常・Gems・Apps skill) | `gemini` | なし | `skill-instructions`: `gemini-app-skills`<br>`api`: `gemini-api-prompting`<br>`gems`(`persistent-instructions`): `gemini-gems` |
-| Antigravity | `antigravity` | なし | `one-shot`: `antigravity-cli-best-practices`<br>`persistent-instructions`: `antigravity-rules`、`antigravity-cli-best-practices`<br>`skill-instructions`: `antigravity-skills`<br>`api`(`one-shot`・`persistent-instructions`・`skill-instructions`): `gemini-api-prompting`<br>`api`(`agent-instruction`): `gemini-api-prompting`、`antigravity-sdk-personas` |
+| Antigravity | `antigravity` | なし | `one-shot`: `antigravity-cli-best-practices`、`antigravity-learn-prompting`<br>`persistent-instructions`: `antigravity-rules`、`antigravity-cli-best-practices`、`antigravity-learn-prompting`<br>`skill-instructions`: `antigravity-skills`<br>`api`(`one-shot`・`persistent-instructions`・`skill-instructions`): `gemini-api-prompting`<br>`api`(`agent-instruction`): `gemini-api-prompting`、`antigravity-sdk-personas` |
 | Gemini Apps の Tasks | `gemini-agent-app` | なし | `one-shot`: `gemini-tasks`<br>`api`: `gemini-api-prompting` |
 | Gemini CLI | `gemini-cli` | なし | `persistent-instructions`: `gemini-cli-memory-tutorial`、`gemini-cli-extension-best-practices`、`gemini-cli-system-prompt`、`gemini-cli-memory`<br>`skill-instructions`: `gemini-cli-skills`、`gemini-cli-skills-best-practices`<br>`api`: `gemini-api-prompting` |
 | Google ADK のエージェント | `google-adk-agent` | なし | `agent-instruction`: `google-adk-instructions`<br>`api`: `gemini-api-prompting` |
@@ -76,12 +76,12 @@
 |---|---|---|---|---|
 | ChatGPT Chat | 4 | 1 | 2 | 資料なし |
 | ChatGPT Work | 5 | 1 | 2 | 資料なし |
-| Codex | 7 | 9 | 6 | 5 |
+| Codex | 10 | 12 | 6 | 10 |
 | Claude チャット | 7 | 1 | 6 | 資料なし |
 | Claude Cowork | 6 | 2 | 6 | 資料なし |
 | Claude Code | 7 | 4 | 8 | 1 |
 | Gemini Apps | 資料なし | 資料なし | 2 | 資料なし |
-| Antigravity | 2 | 2 | 2 | 資料なし |
+| Antigravity | 6 | 3 | 2 | 資料なし |
 | Gemini Apps の Tasks | 2 | 資料なし | 資料なし | 資料なし |
 | Gemini CLI | 資料なし | 4 | 2 | 資料なし |
 | Google ADK | 資料なし | 資料なし | 資料なし | 4 |
