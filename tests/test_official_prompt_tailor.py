@@ -2217,14 +2217,22 @@ class TestSourcesPlan(unittest.TestCase):
         self.assertEqual(self.plan(target="unresolved")["selected"], [])
 
     def test_a_target_without_model_guides_does_not_depend_on_the_model(self):
-        for target in ("chatgpt", "chatgpt-work", "codex", "gemini", "antigravity", "gemini-cli", "google-adk-agent"):
+        for target in ("chatgpt", "chatgpt-work", "gemini", "antigravity", "gemini-cli", "google-adk-agent"):
             with self.subTest(target):
                 a, b = self.plan(target, "api", "gpt-5"), self.plan(target, "api", "unknown")
                 self.assertEqual((a["model"]["model_specific_sources"], a["model"]["guides"]), (0, []))
                 self.assertEqual(a["selected"], b["selected"])
 
+    def test_the_gpt_6_2_guide_is_read_only_for_the_gpt_6_2_models_of_codex(self):
+        def chosen(model):
+            return {g["source_id"] for g in self.plan("codex", "all", model, "persistent-instructions")["model"]["guides"] if g["status"] == "selected"}
+        for model in ("gpt-6.2-astra", "gpt-6.2-sol"):
+            self.assertEqual(chosen(model), {"openai-codex-prompting-gpt-6-2"}, model)
+        for model in ("gpt-6-astra", "unknown"):  # the GPT-6 guide holds no rule that is limited to a model, so it is not a model guide
+            self.assertEqual(chosen(model), set(), model)
+
     def test_all_models_lists_what_each_model_adds_to_the_common_sources(self):
-        limited = {s["source_id"]: s["models"] for s in self.reg["sources"] if s["models"] != ["all"]}
+        limited = {s["source_id"]: s["models"] for s in self.reg["sources"] if s["models"] != ["all"] and "claude" in s["target_ids"]}
         rep = self.plan(model="unknown", all_models=True)
         expected = {}
         for sid, models in limited.items():
@@ -2247,7 +2255,7 @@ class TestSourcesPlan(unittest.TestCase):
         self.assertIn("綴りが違うかもしれません。登録されている ID: `claude-opus-5-5`", text)
         self.assertIn("| `claude-prompting-opus-5-5` | `claude-opus-5-5` | モデルが違います(入力: `claude-opus-5-5-20261001`) |", text)
         self.assertIn("| `claude-opus-5-5` | `claude-model-prompting`、`claude-prompting-opus-5-5` |", text)
-        text = ev.render_sources(self.plan("codex", "api", "gpt-5"))
+        text = ev.render_sources(self.plan("chatgpt", "api", "gpt-5"))
         self.assertIn("モデル別の資料がありません。`model_id` を変えても、選ばれる資料は変わりません", text)
 
     def test_the_markdown_begins_with_the_mark_of_its_format(self):
