@@ -59,7 +59,7 @@
 | 利用先 | `target_id` | 常に取得 | 条件付き |
 |---|---|---|---|
 | Gemini Apps(通常・Gems・Apps skill) | `gemini` | なし | `skill-instructions`: `gemini-app-skills`<br>`api`: `gemini-api-prompting`<br>`gems`(`persistent-instructions`): `gemini-gems` |
-| Antigravity | `antigravity` | なし | `one-shot`: `antigravity-cli-best-practices`<br>`persistent-instructions`: `antigravity-rules`、`antigravity-cli-best-practices`<br>`skill-instructions`: `antigravity-skills`<br>`api`(`one-shot`・`persistent-instructions`・`skill-instructions`): `gemini-api-prompting`<br>`api`(`agent-instruction`): `gemini-api-prompting`、`antigravity-sdk-personas` |
+| Antigravity | `antigravity` | なし | `one-shot`: `antigravity-cli-best-practices`、`antigravity-learn-prompting`<br>`persistent-instructions`: `antigravity-rules`、`antigravity-cli-best-practices`、`antigravity-learn-prompting`<br>`skill-instructions`: `antigravity-skills`<br>`api`(`one-shot`・`persistent-instructions`・`skill-instructions`): `gemini-api-prompting`<br>`api`(`agent-instruction`): `gemini-api-prompting`、`antigravity-sdk-personas` |
 | Gemini Apps の Tasks | `gemini-agent-app` | なし | `one-shot`: `gemini-tasks`<br>`api`: `gemini-api-prompting` |
 | Gemini CLI | `gemini-cli` | なし | `persistent-instructions`: `gemini-cli-memory-tutorial`、`gemini-cli-extension-best-practices`、`gemini-cli-system-prompt`、`gemini-cli-memory`<br>`skill-instructions`: `gemini-cli-skills`、`gemini-cli-skills-best-practices`<br>`api`: `gemini-api-prompting` |
 | Google ADK のエージェント | `google-adk-agent` | なし | `agent-instruction`: `google-adk-instructions`<br>`api`: `gemini-api-prompting` |
@@ -81,7 +81,7 @@
 | Claude Cowork | 6 | 2 | 6 | 資料なし |
 | Claude Code | 7 | 4 | 8 | 1 |
 | Gemini Apps | 資料なし | 資料なし | 2 | 資料なし |
-| Antigravity | 2 | 2 | 2 | 資料なし |
+| Antigravity | 6 | 3 | 2 | 資料なし |
 | Gemini Apps の Tasks | 2 | 資料なし | 資料なし | 資料なし |
 | Gemini CLI | 資料なし | 4 | 2 | 資料なし |
 | Google ADK | 資料なし | 資料なし | 資料なし | 4 |
@@ -101,7 +101,7 @@
 | Antigravity | `antigravity-sdk-templated-instructions` | `agent-instruction` |
 | Claude チャット・Claude Cowork・Claude Code | モデルを限定した規則(下記) | 規則による |
 
-モデルを限定した規則は 38 件です。`model_id` が規則の `models` に含まれるときだけ使えます。`target_surface` は問いません。他のモデルと `unknown` では、使われません。モデルを限定した資料(モデル別ガイド)も、同じ条件でだけ取得されます。33 件はすべて、指示の書き方の規則で、前提で原文の内容を確かめます。
+モデルを限定した規則は 44 件です。`model_id` が規則の `models` に含まれるときだけ使えます。`target_surface` は問いません。他のモデルと `unknown` では、使われません。モデルを限定した資料(モデル別ガイド)も、同じ条件でだけ取得されます。33 件はすべて、指示の書き方の規則で、前提で原文の内容を確かめます。
 
 <!-- generated:model-guides begin (python3 tools/maintain.py docs --write) -->
 | `model_id` | 取得される、モデル限定の資料 | 使える規則 |
@@ -115,6 +115,8 @@
 | `claude-opus-5-5` | `claude-model-prompting`、`claude-prompting-opus-5-5` | 5 件 |
 | `claude-sonnet-5` | `claude-prompting-sonnet-5` | 4 件 |
 | `claude-sonnet-5-5` | `claude-model-prompting`、`claude-prompting-sonnet-5-5` | 6 件 |
+| `gpt-6.2-astra` | `openai-codex-prompting-gpt-6-2` | 6 件 |
+| `gpt-6.2-sol` | `openai-codex-prompting-gpt-6-2` | 6 件 |
 <!-- generated:model-guides end -->
 
 - 件数は、`purpose` を問わない合計です。`purpose` によって、使える規則は変わります。
