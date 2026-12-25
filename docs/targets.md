@@ -29,7 +29,7 @@
 
 - 「常に取得」の資料は、`purpose` と `target_surface` に関係なく取得されます。規則が一部の `purpose` にしかない資料は、ここに入りません。
 - 「条件付き」の資料は、`purpose` と `target_surface` の両方が合うときだけ、追加で取得されます。条件は、その資料の規則が使われる `purpose` と `target_surface` です。規則のない入力で読ませないためで、`registry_problems` が確かめます([maintenance.md](maintenance.md))。
-- 特定のモデルに限った資料(モデル別ガイド)は、`model_id` がそのモデルのときだけ取得されます。`target_surface` は問いません。次の表には出ません。「`api` と `model_id` を指定すると」にあります。
+- 特定のモデルに限った資料(モデル別ガイド)は、`model_id` がそのモデルのときだけ取得されます。`target_surface` は問いません(`claude-prompting-opus-5-6` だけは `api` のときに限ります)。次の表には出ません。「`api` と `model_id` を指定すると」にあります。
 
 表の「条件付き」は、`target_surface` と `model_id` が `unknown` のときの追加分と、`target_surface` を `api` にしたときの追加分です。
 
@@ -75,13 +75,13 @@
 | 利用先 | one-shot | persistent-instructions | skill-instructions | agent-instruction |
 |---|---|---|---|---|
 | ChatGPT Chat | 4 | 1 | 2 | 資料なし |
-| ChatGPT Work | 5 | 1 | 2 | 資料なし |
-| Codex | 7 | 9 | 6 | 5 |
+| ChatGPT Work | 9 | 1 | 2 | 資料なし |
+| Codex | 7 | 9 | 7 | 5 |
 | Claude チャット | 7 | 1 | 6 | 資料なし |
 | Claude Cowork | 6 | 2 | 6 | 資料なし |
 | Claude Code | 7 | 4 | 8 | 1 |
 | Gemini Apps | 資料なし | 資料なし | 2 | 資料なし |
-| Antigravity | 6 | 3 | 2 | 資料なし |
+| Antigravity | 6 | 3 | 4 | 資料なし |
 | Gemini Apps の Tasks | 2 | 資料なし | 資料なし | 資料なし |
 | Gemini CLI | 資料なし | 4 | 2 | 資料なし |
 | Google ADK | 資料なし | 資料なし | 資料なし | 4 |
@@ -100,8 +100,9 @@
 | Gemini Apps・Antigravity・Gemini Apps の Tasks・Gemini CLI・Google ADK | `gemini-api-clear-specific` | すべて |
 | Antigravity | `antigravity-sdk-templated-instructions` | `agent-instruction` |
 | Claude チャット・Claude Cowork・Claude Code | モデルを限定した規則(下記) | 規則による |
+| ChatGPT Chat・ChatGPT Work・Codex(`model_id` が `gpt-6.3-astra` のとき) | `openai-gpt-6-3-api-result-verify-decide` | `one-shot`、`agent-instruction` |
 
-モデルを限定した規則は 44 件です。`model_id` が規則の `models` に含まれるときだけ使えます。`target_surface` は問いません。他のモデルと `unknown` では、使われません。モデルを限定した資料(モデル別ガイド)も、同じ条件でだけ取得されます。33 件はすべて、指示の書き方の規則で、前提で原文の内容を確かめます。
+モデルを限定した規則は 63 件です。`model_id` が規則の `models` に含まれるときだけ使えます。`target_surface` は、`claude-opus-5-6` のモデル別ガイドの規則と `openai-gpt-6-3-api-result-verify-decide` が `api` のときに限り、ほかは問いません。他のモデルと `unknown` では、使われません。モデルを限定した資料(モデル別ガイド)も、同じ条件でだけ取得されます。`claude-api-clear-direct` を除く規則はすべて指示の書き方の規則で、前提で原文の内容を確かめます。
 
 <!-- generated:model-guides begin (python3 tools/maintain.py docs --write) -->
 | `model_id` | 取得される、モデル限定の資料 | 使える規則 |
@@ -113,19 +114,22 @@
 | `claude-opus-4-8` | `claude-prompting-opus-4-8` | 4 件 |
 | `claude-opus-5` | `claude-prompting-opus-5` | 4 件 |
 | `claude-opus-5-5` | `claude-model-prompting`、`claude-prompting-opus-5-5` | 5 件 |
+| `claude-opus-5-6` | `claude-model-prompting`、`claude-prompting-opus-5-6` | 8 件 |
 | `claude-sonnet-5` | `claude-prompting-sonnet-5` | 4 件 |
 | `claude-sonnet-5-5` | `claude-model-prompting`、`claude-prompting-sonnet-5-5` | 6 件 |
+| `claude-sonnet-5-6` | `claude-model-prompting`、`claude-prompting-sonnet-5-6` | 8 件 |
 | `gpt-6.2-astra` | `openai-codex-prompting-gpt-6-2` | 6 件 |
 | `gpt-6.2-sol` | `openai-codex-prompting-gpt-6-2` | 6 件 |
+| `gpt-6.3-astra` | `openai-gpt-6-3-prompting` | 5 件 |
 <!-- generated:model-guides end -->
 
 - 件数は、`purpose` を問わない合計です。`purpose` によって、使える規則は変わります。
-- `claude-model-prompting` の規則は `claude-api-clear-direct` の 1 件だけで、上の 4 つのモデルにだけ付いています。そのため、この資料も、この 4 つのモデルのときだけ取得されます。
+- `claude-model-prompting` の規則は `claude-api-clear-direct` の 1 件だけで、上の表でこの資料が挙がる 7 つのモデルにだけ付いています。そのため、この資料も、この 7 つのモデルのときだけ取得されます。
 - Claude のモデル別ガイドの規則は、プロンプトの指示の書き方(範囲の明示、完了条件、冗長さ、進捗の報告など)に限ります。API のパラメーター(`effort` や `max_tokens` など)の設定は、プロンプトの書き換えではないので、規則にしていません。
 
 ## 利用先ごとの注意
 
-- ChatGPT Chat・ChatGPT Work: `openai-prompting`(ChatGPT Work では `openai-work` も)の規則は、すべて `one-shot` 用なので、`one-shot` のときだけ取得されます。常設指示(カスタム指示)とスキルの規則は、条件付きの資料にあります(上の表)。`agent-instruction` に使える規則は、`api` のときの `openai-api-instructions-param` だけです。
+- ChatGPT Chat・ChatGPT Work: `openai-prompting`(ChatGPT Work では `openai-work` も)の規則は、すべて `one-shot` 用なので、`one-shot` のときだけ取得されます。常設指示(カスタム指示)とスキルの規則は、条件付きの資料にあります(上の表)。`agent-instruction` に使える規則は、`api` のときの `openai-api-instructions-param` と、`model_id` が `gpt-6.3-astra` のときに加わる `openai-gpt-6-3-api-result-verify-decide` だけです。
 - Codex: AGENTS.md は `persistent-instructions`、スキルは `skill-instructions` で扱います。それぞれ専用の資料と規則があります。`openai-best-practices` は、`one-shot`・`persistent-instructions`・`skill-instructions` のいずれにも使えます。
 - Claude チャット・Claude Cowork: 全会話に適用する好みの指示は、`claude-cowork-and-chat` の規則で扱います。Cowork のプロジェクトの指示は、`claude-cowork-projects` の規則です。`agent-instruction` に使える規則は、`api` とモデルを指定したときの、モデルを限定した規則だけです。
 - Claude Code: `claude-code-verification` だけが、4 つの `purpose` すべてに使えます。CLAUDE.md は `persistent-instructions`、スキルは `skill-instructions` で扱います。それぞれ専用の資料と規則があります。

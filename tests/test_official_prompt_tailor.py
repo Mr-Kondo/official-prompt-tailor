@@ -2203,10 +2203,10 @@ class TestSourcesPlan(unittest.TestCase):
         status = {g["source_id"]: g["status"] for g in rep["model"]["guides"]}
         chosen = {"claude-prompting-opus-5-5", "claude-model-prompting"}  # the model's guide, and the general guide whose only rule names the model
         self.assertEqual({sid for sid, s in status.items() if s == "selected"}, chosen)
-        self.assertEqual(({s for sid, s in status.items() if sid not in chosen}, len(status) - len(chosen)), ({"skipped"}, 8))
+        self.assertEqual(({s for sid, s in status.items() if sid not in chosen}, len(status) - len(chosen)), ({"skipped"}, 10))
         self.assertEqual({g["reason"] for g in rep["model"]["guides"] if g["status"] == "skipped"}, {"model_mismatch"})
         self.assertTrue(chosen <= {x["source_id"] for x in rep["selected"]})
-        self.assertEqual(rep["model"]["model_specific_sources"], 10)
+        self.assertEqual(rep["model"]["model_specific_sources"], 12)
 
     def test_without_a_model_or_the_api_surface_no_guide_is_chosen_and_the_reason_says_which(self):
         no_model = self.plan(model="unknown")
@@ -2231,6 +2231,13 @@ class TestSourcesPlan(unittest.TestCase):
         for model in ("gpt-6-astra", "unknown"):  # the GPT-6 guide holds no rule that is limited to a model, so it is not a model guide
             self.assertEqual(chosen(model), set(), model)
 
+    def test_the_gpt_6_3_and_opus_5_6_guides_are_chosen_and_the_opus_one_only_with_the_api_surface(self):
+        def chosen(target, surface, model):
+            return {g["source_id"] for g in self.plan(target, surface, model)["model"]["guides"] if g["status"] == "selected"}
+        self.assertEqual(chosen("codex", "unknown", "gpt-6.3-astra"), {"openai-gpt-6-3-prompting"})
+        self.assertEqual(chosen("claude", "api", "claude-opus-5-6"), {"claude-model-prompting", "claude-prompting-opus-5-6"})
+        self.assertEqual(chosen("claude", "unknown", "claude-opus-5-6"), {"claude-model-prompting"})  # the official page is for direct API use
+
     def test_all_models_lists_what_each_model_adds_to_the_common_sources(self):
         limited = {s["source_id"]: s["models"] for s in self.reg["sources"] if s["models"] != ["all"] and "claude" in s["target_ids"]}
         rep = self.plan(model="unknown", all_models=True)
@@ -2241,7 +2248,8 @@ class TestSourcesPlan(unittest.TestCase):
         self.assertEqual({m: set(added) for m, added in rep["models"]["added"].items()}, expected)
         self.assertFalse(set(limited) & set(rep["models"]["base"]))
         by_ui = self.plan(surface="unknown", all_models=True)["models"]["added"]
-        self.assertEqual({m: set(a) for m, a in by_ui.items()}, expected)  # the same without the API surface
+        api_only = {s["source_id"] for s in self.reg["sources"] if s["surfaces"] == ["api"]}
+        self.assertEqual({m: set(a) for m, a in by_ui.items()}, {m: a - api_only for m, a in expected.items()})  # only an API-only guide needs the API surface
 
     def test_a_spelling_variant_of_a_model_name_gets_the_registered_id_as_a_hint(self):
         for name in ("Sonnet5.5", "sonnet 5.5", "Claude Sonnet 5.5", "claude-sonnet-5-5-20261001"):
