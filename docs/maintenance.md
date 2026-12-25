@@ -105,7 +105,7 @@ python3 tools/maintain.py rereview --run outputs/official-prompt-tailor/<run-id>
 | `old_body_unavailable` | 旧本文が見つからない | 更新しない(同上) |
 | `excerpt_missing` | 引用が本文から消えた | 更新できない。規則の引用を直す(`--accept` でも拒否します) |
 
-更新するのは、`source_body_sha256`・`reviewed_at`・`reviewer_id` の 3 項目だけです。規則の意味と適用範囲は変えません。`reviewer_id` は、既定で `tools/maintain.py rereview (excerpt and surrounding lines unchanged; mechanical; not human)` です。`--reviewer` で言い換えられますが、`human:` で始まるもの、または `not human` を含まないものは拒否します。再審査は人の審査を書きません。
+更新するのは、`source_body_sha256`・`reviewed_at`・`reviewer_id` の 3 項目だけです。規則の意味と適用範囲は変えません。`reviewer_id` は、既定で `tools/maintain.py rereview (excerpt and surrounding lines unchanged; mechanical; not human)` です。`--reviewer` で言い換えられますが、`human:` で始まるもの、または `not human` を含まないものは拒否します。再審査は人の審査を書きません。`--accept` を指定した実行では、`--reviewer` の名前は指定した規則にだけ付き、ほかの規則は既定の名前になります。
 
 - 出力の `sources[].changes` に、資料全体の差分(変わった行の範囲と、先頭の数行)が出ます。引用から遠い所の変更も、ここで読めます。
 - `verdict`: `CURRENT`(変わった規則がない)/ `READY_TO_STAMP`(すべて `context_unchanged`。`--write` で更新できる)/ `NEEDS_REVIEW`(人が読む規則が残っている)/ `STAMPED`(`--write` で更新した)/ `INCOMPLETE`(取得できない資料がある)。終了コードは、`CURRENT` と `STAMPED` が 0、それ以外が 2 です。
@@ -175,7 +175,7 @@ python3 tools/maintain.py propose --url https://code.claude.com/docs/en/memory.m
 
 ### 人が審査する(`review`)
 
-規則 103 件の審査記録は、人による審査が 0 件です。agent の審査と、引用周辺が不変であることの機械比較を区別して記録しています。`review` は、人が規則を 1 件ずつ審査して、記録するための道具です。
+規則の審査記録は、人による審査が 0 件です。agent の審査と、引用周辺が不変であることの機械比較を区別して記録しています。`review` は、人が規則を 1 件ずつ審査して、記録するための道具です。
 
 ```bash
 python3 tools/maintain.py review                          # 人がまだ審査していない規則を、順に出す
