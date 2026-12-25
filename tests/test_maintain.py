@@ -759,6 +759,8 @@ class TestRereview(RereviewBase):
         self.assertEqual((self.rows(rep)["rule-far"], self.rows(rep)["rule-verify"]), ("context_changed", "context_unchanged"))
         doc_a = self.rules_of("doc-a")
         self.assertEqual((doc_a["rule-far"]["reviewer_id"], doc_a["rule-verify"]["reviewer_id"]), (reviewer, maintain.MACHINE_REVIEWER))
+        signed = {r["rule_id"]: r.get("reviewer_id") for r in rep["rules"]}  # the report names who signed each row
+        self.assertEqual((signed["rule-far"], signed["rule-verify"]), (reviewer, maintain.MACHINE_REVIEWER))
 
     def test_what_may_not_be_written_is_refused_before_anything_is_looked_at(self):
         self.look()

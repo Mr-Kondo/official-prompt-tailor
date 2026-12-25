@@ -57,7 +57,7 @@ python3 .claude/skills/official-prompt-tailor/scripts/evidence.py sources --run 
 ```
 
 - モデル別の資料(モデル別ガイド)があるのは、Claude と OpenAI の一部のモデルです。資料がない利用先やモデルでは、`model_id` を変えても、選ばれる資料は変わりません。報告の「モデルによる選択」に、そう書かれます。
-- モデル別ガイドは、`model_id` が完全に一致するときだけ選ばれます。`claude-opus-5-6` と `gpt-6.3-astra` のガイドは、`target_surface` が `api` のときだけです。`model_id` の綴りが違うときは(`claude-opus-5-5-20261001` など)、登録済みの ID を示しますが、選択には使いません。
+- モデル別ガイドは、`model_id` が完全に一致するときだけ選ばれます。`claude-opus-5-6` と `gpt-6.3-astra` の専用ガイドは、`target_surface` が `api` のときだけです。`model_id` の綴りが違うときは(`claude-opus-5-5-20261001` など)、登録済みの ID を示しますが、選択には使いません。
 - `--host-log` を渡すと、`verify` と同じ規則で、取得した本文をどの行まで読んだかを確かめます。ログを渡さないと、読取りは「未観測」になります。ログのパスは、あなたが指定します。スキルは探しません。
 - Claude Codeの別のエージェント(サブエージェント)に実行させたときは、そのエージェント自身の記録(`~/.claude/projects/<プロジェクト>/<セッション>/subagents/agent-<id>.jsonl`)を渡します。メインのセッションの記録には、サブエージェントが読んだ行は入りません。`verify --host-log` にも同じ記録を渡せます。全メッセージが 1 つの `agentId` のものである記録は、そのエージェントの記録として全体を読みます。
 - 判定は、`CONSISTENT`(0)、`INCONSISTENT`(1)、`INCOMPLETE`(2)です。本文のハッシュが記録と違う、選択が registry の規則と違う、範囲外の規則を引用している、などが `INCONSISTENT` です。

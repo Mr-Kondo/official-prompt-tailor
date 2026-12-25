@@ -744,7 +744,7 @@ def rereview(only=(), rule_ids=(), run=None, old_dirs=(), context=CONTEXT_LINES,
                 o = observed[row["source_id"]]
                 who = MACHINE_REVIEWER if accept and row["rule_id"] not in accept else reviewer  # --accept signs only the rules it names
                 rules[row["rule_id"]].update(source_body_sha256=o.sha256, reviewed_at=now, reviewer_id=who)
-                row["renewed"] = True
+                row.update(renewed=True, reviewer_id=who)
         replace_registry(checked_registry_text(reg), reg)
         kept += sum(keep_body(r["source_id"], observed[r["source_id"]].sha256, observed[r["source_id"]].body) for r in rows if r["renewed"])
     pending = [r for r in rows if not r["renewed"]]

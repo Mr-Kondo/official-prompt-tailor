@@ -2232,10 +2232,12 @@ class TestSourcesPlan(unittest.TestCase):
             self.assertEqual(chosen(model), set(), model)
 
     def test_the_gpt_6_3_and_opus_5_6_guides_are_chosen_only_for_their_model_with_the_api_surface(self):
-        def chosen(target, surface, model):
-            return {g["source_id"] for g in self.plan(target, surface, model)["model"]["guides"] if g["status"] == "selected"}
+        def chosen(target, surface, model, purpose="agent-instruction"):
+            return {g["source_id"] for g in self.plan(target, surface, model, purpose)["model"]["guides"] if g["status"] == "selected"}
         for target in ("chatgpt", "chatgpt-work", "codex"):
-            self.assertEqual(chosen(target, "api", "gpt-6.3-astra"), {"openai-gpt-6-3-prompting"}, target)
+            for purpose in ("one-shot", "persistent-instructions", "agent-instruction"):  # the purposes its rules cover
+                self.assertEqual(chosen(target, "api", "gpt-6.3-astra", purpose), {"openai-gpt-6-3-prompting"}, (target, purpose))
+            self.assertEqual(chosen(target, "api", "gpt-6.3-astra", "skill-instructions"), set(), target)
         self.assertEqual(chosen("codex", "unknown", "gpt-6.3-astra"), set())
         self.assertEqual(chosen("claude", "api", "claude-opus-5-6"), {"claude-model-prompting", "claude-prompting-opus-5-6"})
         self.assertEqual(chosen("claude", "unknown", "claude-opus-5-6"), {"claude-model-prompting"})  # the official page is for direct API use

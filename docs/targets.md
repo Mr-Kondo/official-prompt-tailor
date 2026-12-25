@@ -20,7 +20,7 @@
 | | `unknown` | 不明な場合(既定) |
 | `model_id` | モデルの ID | 不明な場合は `unknown` |
 
-- `unknown` は、`surfaces` が `all` の資料・規則にだけ一致します。`api` 向けの資料は使われません。モデルを限定した資料・規則は、`surfaces` が `all` なら、`model_id` が一致すると `unknown` でも使われます(Claude のモデル別ガイドと GPT-6.2 のガイドなど)。`claude-opus-5-6` と `gpt-6.3-astra` の資料は、`api` のときに限ります。
+- `unknown` は、`surfaces` が `all` の資料・規則にだけ一致します。`api` 向けの資料は使われません。モデルを限定した資料・規則は、`surfaces` が `all` なら、`model_id` が一致すると `unknown` でも使われます(Claude のモデル別ガイドと GPT-6.2 のガイドなど)。`claude-opus-5-6` と `gpt-6.3-astra` の専用の資料(モデル別ガイド)は、`api` のときに限ります。
 - 依頼されていない種類への変換(通常の依頼を Gems・Rule・Skill の作成に変えるなど)は、しません。
 
 ## 利用先と、取得される資料

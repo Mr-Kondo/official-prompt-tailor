@@ -27,7 +27,7 @@ description: プロンプトを利用先(ChatGPT・Codex・Claude・Gemini・Ant
 - `execution_host`: 今このスキルを動かしている製品。`claude-code` / `codex` / `chatgpt-work` / `antigravity` / `claude-cowork` のいずれか。利用先(`target_id`)と混同しない。分からないまま推定で書かない。
 - `purpose`: `one-shot`(貼り付ける一回の依頼)/ `persistent-instructions`(AGENTS.md・Gems・Rule 等)/ `skill-instructions`(スキルの本文)/ `agent-instruction`(エージェントの役割を定める指示。Google ADK の `instruction` など)。依頼の言葉から決め、決めた値と理由を最終回答に一言書く(別の値なら選ばれる資料が変わる)。ユーザーが頼んでいない変換(通常の依頼を Gems・Rule・Skill 作成へ、など)はしない。
 - 「Gemini の agent」は Tasks・CLI・ADK のどれか分からない。その一点だけをユーザーに確認し、答えが出るまで `target_id` を `unresolved` にする(他の確定した作業は進める)。複数候補が残る対象は公式資料検証済みの最適化を出さない。
-- `target_surface`: `api`(OpenAI・Claude・Gemini の API で使う)/ `gems`(Gemini Apps の Gems)/ `unknown`。`model_id`: モデルの ID(例: `claude-opus-5-5`)。依頼にモデル名が書いてあれば ID に直してよい。モデル別の資料があるのは Claude と OpenAI の一部のモデルで、ID が登録と完全に一致するときだけ選ばれる(`claude-opus-5-6` と `gpt-6.3-astra` は `target_surface` が `api` のときだけ)。「Sonnet5.5」は `claude-sonnet-5-5` に直し、`fetch` の `model_hint` で確かめる。登録済みの ID は `python3 <skill-dir>/scripts/evidence.py sources --target <target_id> --surface api --all-models` で調べる。
+- `target_surface`: `api`(OpenAI・Claude・Gemini の API で使う)/ `gems`(Gemini Apps の Gems)/ `unknown`。`model_id`: モデルの ID(例: `claude-opus-5-5`)。依頼にモデル名が書いてあれば ID に直してよい。モデル別の資料があるのは Claude と OpenAI の一部のモデルで、ID が登録と完全に一致するときだけ選ばれる(`claude-opus-5-6` と `gpt-6.3-astra` の専用ガイドは `target_surface` が `api` のときだけ)。「Sonnet5.5」は `claude-sonnet-5-5` に直し、`fetch` の `model_hint` で確かめる。登録済みの ID は `python3 <skill-dir>/scripts/evidence.py sources --target <target_id> --surface api --all-models` で調べる。
 - `constraints`: 原文で保持する数値・条件・否定・例外・固有名詞・出力言語を文字列配列にする。出力言語は、生成するプロンプトの言語で、プロンプトに「日本語で答えて」を足す意味ではない。
 - 元の素材・機密情報を検索語や URL に載せない。`fetch` は登録済み URL だけを取得する。
 
