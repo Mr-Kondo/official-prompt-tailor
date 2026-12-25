@@ -2217,7 +2217,7 @@ class TestSourcesPlan(unittest.TestCase):
         self.assertEqual(self.plan(target="unresolved")["selected"], [])
 
     def test_a_target_without_model_guides_does_not_depend_on_the_model(self):
-        for target in ("chatgpt", "chatgpt-work", "gemini", "antigravity", "gemini-cli", "google-adk-agent"):
+        for target in ("gemini", "antigravity", "gemini-cli", "google-adk-agent"):
             with self.subTest(target):
                 a, b = self.plan(target, "api", "gpt-5"), self.plan(target, "api", "unknown")
                 self.assertEqual((a["model"]["model_specific_sources"], a["model"]["guides"]), (0, []))
@@ -2231,12 +2231,22 @@ class TestSourcesPlan(unittest.TestCase):
         for model in ("gpt-6-astra", "unknown"):  # the GPT-6 guide holds no rule that is limited to a model, so it is not a model guide
             self.assertEqual(chosen(model), set(), model)
 
-    def test_the_gpt_6_3_and_opus_5_6_guides_are_chosen_and_the_opus_one_only_with_the_api_surface(self):
+    def test_the_gpt_6_3_and_opus_5_6_guides_are_chosen_only_for_their_model_with_the_api_surface(self):
         def chosen(target, surface, model):
             return {g["source_id"] for g in self.plan(target, surface, model)["model"]["guides"] if g["status"] == "selected"}
-        self.assertEqual(chosen("codex", "unknown", "gpt-6.3-astra"), {"openai-gpt-6-3-prompting"})
+        for target in ("chatgpt", "chatgpt-work", "codex"):
+            self.assertEqual(chosen(target, "api", "gpt-6.3-astra"), {"openai-gpt-6-3-prompting"}, target)
+        self.assertEqual(chosen("codex", "unknown", "gpt-6.3-astra"), set())
         self.assertEqual(chosen("claude", "api", "claude-opus-5-6"), {"claude-model-prompting", "claude-prompting-opus-5-6"})
         self.assertEqual(chosen("claude", "unknown", "claude-opus-5-6"), {"claude-model-prompting"})  # the official page is for direct API use
+
+    def test_the_gpt_6_3_rule_of_the_api_guide_applies_only_to_that_model_on_the_api(self):
+        def applied(surface, model, purpose="agent-instruction"):
+            inp = {"target_id": "chatgpt", "target_surface": surface, "model_id": model, "purpose": purpose}
+            acq = {"selected_sources": [s["source_id"] for s in self.plan("chatgpt", surface, model, purpose)["selected"]]}
+            return "openai-gpt-6-3-api-result-verify-decide" in {r["rule_id"] for r in ev._applicable(self.reg, inp, acq)}
+        self.assertEqual([applied("api", "gpt-6.3-astra"), applied("api", "gpt-6-astra"), applied("unknown", "gpt-6.3-astra"),
+                          applied("api", "gpt-6.3-astra", "persistent-instructions")], [True, False, False, False])
 
     def test_all_models_lists_what_each_model_adds_to_the_common_sources(self):
         limited = {s["source_id"]: s["models"] for s in self.reg["sources"] if s["models"] != ["all"] and "claude" in s["target_ids"]}
@@ -2263,7 +2273,7 @@ class TestSourcesPlan(unittest.TestCase):
         self.assertIn("綴りが違うかもしれません。登録されている ID: `claude-opus-5-5`", text)
         self.assertIn("| `claude-prompting-opus-5-5` | `claude-opus-5-5` | モデルが違います(入力: `claude-opus-5-5-20261001`) |", text)
         self.assertIn("| `claude-opus-5-5` | `claude-model-prompting`、`claude-prompting-opus-5-5` |", text)
-        text = ev.render_sources(self.plan("chatgpt", "api", "gpt-5"))
+        text = ev.render_sources(self.plan("gemini", "api", "gpt-5"))
         self.assertIn("モデル別の資料がありません。`model_id` を変えても、選ばれる資料は変わりません", text)
 
     def test_the_markdown_begins_with_the_mark_of_its_format(self):

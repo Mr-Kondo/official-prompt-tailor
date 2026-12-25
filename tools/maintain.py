@@ -742,7 +742,8 @@ def rereview(only=(), rule_ids=(), run=None, old_dirs=(), context=CONTEXT_LINES,
         for row in rows:
             if row["renewable"]:
                 o = observed[row["source_id"]]
-                rules[row["rule_id"]].update(source_body_sha256=o.sha256, reviewed_at=now, reviewer_id=reviewer)
+                who = MACHINE_REVIEWER if accept and row["rule_id"] not in accept else reviewer  # --accept signs only the rules it names
+                rules[row["rule_id"]].update(source_body_sha256=o.sha256, reviewed_at=now, reviewer_id=who)
                 row["renewed"] = True
         replace_registry(checked_registry_text(reg), reg)
         kept += sum(keep_body(r["source_id"], observed[r["source_id"]].sha256, observed[r["source_id"]].body) for r in rows if r["renewed"])

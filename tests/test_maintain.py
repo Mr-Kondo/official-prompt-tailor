@@ -746,6 +746,20 @@ class TestRereview(RereviewBase):
         self.assertEqual((doc_a["rule-verify"]["reviewer_id"], doc_a["rule-verify"]["source_body_sha256"] == self.sha_now("doc-a")), (reviewer, True))
         self.assertEqual(doc_a["rule-standing"]["reviewer_id"], "unit-test")  # same excerpt, not accepted
 
+    def test_accepting_one_rule_does_not_sign_the_unchanged_ones_in_the_reviewers_name(self):
+        reg = json.loads(ev.REGISTRY_PATH.read_text(encoding="utf-8"))
+        excerpt = "The more precise your instructions"  # two lines below the first paragraph
+        first = next(r for r in reg["rules"] if r["rule_id"] == "rule-verify")
+        reg["rules"].append({**first, "rule_id": "rule-far", "source_excerpt": excerpt, "source_locator": excerpt})
+        ev.REGISTRY_PATH.write_bytes(maintain.dump_registry(reg).encode("utf-8"))
+        self.look()
+        self.change_page(b"the fewer corrections", b"the fewer mistakes")
+        reviewer = "unit-test (read the diff, the rule still holds; not human)"
+        rep = self.look(accept=["rule-far"], reviewer=reviewer, write=True)
+        self.assertEqual((self.rows(rep)["rule-far"], self.rows(rep)["rule-verify"]), ("context_changed", "context_unchanged"))
+        doc_a = self.rules_of("doc-a")
+        self.assertEqual((doc_a["rule-far"]["reviewer_id"], doc_a["rule-verify"]["reviewer_id"]), (reviewer, maintain.MACHINE_REVIEWER))
+
     def test_what_may_not_be_written_is_refused_before_anything_is_looked_at(self):
         self.look()
         self.change_page(*self.NEAR)
